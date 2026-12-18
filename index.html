@@ -87,6 +87,10 @@ ol{padding-left:20px;margin:8px 0;line-height:1.7;font-size:14px}
 <p>한 줄에 하나씩 <b>번호,이름</b> 형식으로 붙여 넣어요. 같은 번호는 덮어써요.</p>
 <textarea id="rt" placeholder="2024001,홍길동&#10;2024002,김철수"></textarea>
 <button id="rbtn">등록</button><p id="amsg"></p></div>
+<div class="card"><b>기기 연결 초기화</b>
+<p>훈련생이 '기기가 너무 많아요'로 막히면 번호를 넣고 초기화하세요. 기록은 그대로 남아요.</p>
+<input id="xrid" placeholder="훈련생 번호" autocomplete="off">
+<button id="xbtn">연결 초기화</button><p id="xmsg"></p></div>
 <button id="abk" class="sub">돌아가기</button>
 </section>
 
@@ -100,6 +104,7 @@ ol{padding-left:20px;margin:8px 0;line-height:1.7;font-size:14px}
 <button id="rk1" class="sub">🏆 전체 랭킹 보기</button>
 <button id="adm" class="sub" hidden>⚙️ 명단 관리(운영진)</button>
 <p id="bestHome" style="text-align:center"></p>
+<button id="out" class="sub">로그아웃</button>
 </section>
 
 <section id="game" hidden>
@@ -212,7 +217,7 @@ async function boot(){
  }catch(e){$('#lmsg').textContent='서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.'}
 }
 function enter(){$('#who').textContent=me.name+' 훈련생, 환영해요!';view('home')}
-const LERR={not_found:'명단에서 찾을 수 없어요. 번호나 이름을 다시 확인해 주세요.',duplicate_name:'같은 이름이 여러 명이에요. 훈련생 번호로 입력해 주세요.',already_used:'이미 다른 기기·계정에서 사용 중인 훈련생이에요. 운영진에게 문의해 주세요.',not_authenticated:'접속 상태를 확인하지 못했어요. 새로고침해 주세요.'};
+const LERR={not_found:'명단에서 찾을 수 없어요. 번호나 이름을 다시 확인해 주세요.',duplicate_name:'같은 이름이 여러 명이에요. 훈련생 번호로 입력해 주세요.',already_used:'이미 다른 기기·계정에서 사용 중인 훈련생이에요. 운영진에게 문의해 주세요.',too_many_devices:'이 번호로 입장한 기기가 너무 많아요. 쓰지 않는 기기에서 로그아웃하거나 운영진에게 문의해 주세요.',not_authenticated:'접속 상태를 확인하지 못했어요. 새로고침해 주세요.'};
 $('#lbtn').onclick=async()=>{
  const v=$('#lid').value.trim(),m=$('#lmsg');if(!v)return;
  m.textContent='확인 중…';
@@ -362,7 +367,18 @@ $('#rbtn').onclick=async()=>{
 $('#snd').onclick=()=>{sndOn=!sndOn;try{localStorage.setItem('pjs_sound',sndOn?'on':'off')}catch(e){}if(!sndOn)SFX.squeezeStop();sndBtn();if(sndOn)sfx('ok')};sndBtn();
 $('#go').onclick=start;$('#again').onclick=start;
 $('#rk1').onclick=showRank;$('#rk2').onclick=showRank;$('#rkBack').onclick=()=>view('home');
-$('#adm').onclick=()=>{$('#amsg').textContent='';view('admin')};$('#abk').onclick=()=>view('home');
+$('#adm').onclick=()=>{$('#amsg').textContent='';$('#xmsg').textContent='';view('admin')};
+$('#out').onclick=async()=>{
+ const b=$('#out');b.disabled=true;b.textContent='로그아웃 중…';
+ try{await sb.from('members').delete().eq('uid',(await sb.auth.getUser()).data.user.id);await sb.auth.signOut()}catch(e){}
+ location.reload();
+};
+$('#xbtn').onclick=async()=>{
+ const v=$('#xrid').value.trim(),m=$('#xmsg');if(!v)return;
+ const r=await sb.from('members').delete().eq('rid',v).select('uid');
+ if(r.error){m.textContent='초기화에 실패했어요: '+r.error.message;return}
+ m.textContent=r.data.length?v+' 번호의 기기 연결 '+r.data.length+'개를 풀었어요.':v+' 번호로 연결된 기기가 없어요.';
+};$('#abk').onclick=()=>view('home');
 boot();
 </script>
 </body>
