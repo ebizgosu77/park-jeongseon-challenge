@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>2027 박정선 챌린지</title>
 <style>
@@ -80,17 +81,24 @@ body.wide main{max-width:980px}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .ch{position:relative;display:flex;align-items:flex-end;gap:2px;height:180px;margin-top:12px;border-bottom:1px solid var(--bd);
  background:repeating-linear-gradient(to top,transparent 0 44px,var(--bd) 44px 45px)}
-.ch i{flex:1;position:relative;height:100%;display:flex;align-items:flex-end;cursor:default}
+.ch i{flex:1 1 0;min-width:0;position:relative;height:100%;display:flex;align-items:flex-end;cursor:default}
 .ch i u{display:block;width:100%;background:var(--ac);border-radius:4px 4px 0 0;min-height:0}
 .ch i:hover u{filter:brightness(1.15)}
 .ch i em{position:absolute;bottom:calc(var(--h) + 2px);left:50%;transform:translateX(-50%);font-size:11px;font-style:normal;color:var(--fg);white-space:nowrap}
-.cx{display:flex;gap:2px;font-size:11px;color:var(--mut)}.cx span{flex:1;text-align:center;white-space:nowrap;overflow:hidden}
+.cx{display:flex;gap:2px;font-size:11px;color:var(--mut)}.cx span{flex:1 1 0;min-width:0;text-align:center;white-space:nowrap;overflow:hidden}
 #tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;z-index:20;white-space:nowrap}
 table.tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
 .tb th,.tb td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--bd)}.tb th{color:var(--mut);font-weight:600}.tb td.n{text-align:right}
 .csv{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;margin-top:8px;font-size:14px}
 .csv p{margin:0;font-size:13px}
 details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:8px}
+@media (max-width:600px){
+ .flt input{flex:1 1 40%;min-width:0}.flt button{flex:1 1 auto}
+ .ch{height:140px;background:repeating-linear-gradient(to top,transparent 0 34px,var(--bd) 34px 35px)}
+ .cx.hh span:not(:nth-child(3n+1)){visibility:hidden}.cx.hh span{overflow:visible}
+ .kpi b{font-size:22px}.card{padding:14px 12px}
+ .csv button{padding:10px 16px}
+}
 </style>
 </head>
 <body>
@@ -154,7 +162,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:8px}
 <div><span>이탈률</span><b id="k_exit">-</b><small>중간 이탈 <span id="k_exn" style="display:inline">-</span>판</small></div>
 </div>
 <div class="card"><b>시간대별 게임 시작 횟수</b><p id="hnote" style="font-size:13px"></p>
-<div class="ch" id="hch"></div><div class="cx" id="hcx"></div>
+<div class="ch" id="hch"></div><div class="cx hh" id="hcx"></div>
 <details><summary>표로 보기</summary><table class="tb" id="htb"></table></details></div>
 <div class="g2">
 <div class="card"><b>단계별 이탈</b><p style="font-size:13px">중간에 나간 판이 어느 단계에서 멈췄는지</p><div class="ch" id="ech"></div><div class="cx" id="ecx"></div></div>
@@ -266,6 +274,16 @@ function view(id){['login','admin','home','game','result','rank','dash'].forEach
 function alog(e,page){if(!authed)return Promise.resolve();return sb.from('access_logs').insert({event:e,page:page||null}).then(()=>{},()=>{})}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 
+/* ---------- 새 버전 자동 반영 (휴대폰이 옛 파일을 기억하고 있으면 한 번 새로 불러와요) ---------- */
+const APP_VER='2026-12-18-m1';
+function checkVer(){
+ fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+  const m=t.match(/APP_VER='([^']+)'/);if(!m||m[1]===APP_VER)return;
+  let k='pjs_ver_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}
+  if(!S||!S.on)location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));
+ }).catch(()=>{});
+}
+checkVer();
 /* ---------- 로그인 / 부팅 ---------- */
 async function boot(){
  view('login');
