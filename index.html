@@ -99,6 +99,29 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:8px}
  .kpi b{font-size:22px}.card{padding:14px 12px}
  .csv button{padding:10px 16px}
 }
+/* ---- 커뮤니티 ---- */
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.tabs button{width:auto;flex:0 0 auto;margin:0;padding:8px 12px;font-size:13px;border-radius:20px;background:var(--card);color:var(--fg);border:2px solid var(--bd)}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.pcard{cursor:pointer}.pcard h3{margin:6px 0 4px;font-size:17px;word-break:break-all}
+.pcard .pv{margin:0;font-size:14px;color:var(--fg);white-space:pre-wrap;word-break:break-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:13px;color:var(--mut);margin-top:6px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:10px;background:var(--bd);color:var(--fg)}
+.badge.hid{background:var(--bad);color:#fff;margin-left:4px}
+.ph{display:block;width:100%;border-radius:12px;margin-top:8px;background:var(--bd);object-fit:cover}
+.pcard .ph{max-height:220px}#pd .ph{max-height:70vh;object-fit:contain}
+.ptxt{white-space:pre-wrap;word-break:break-all;color:var(--fg);line-height:1.6;margin-top:10px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.acts button{width:auto;margin:0;padding:7px 12px;font-size:13px}
+button.dng{background:transparent;color:var(--bad);border:2px solid var(--bad)}
+.cm{border-top:1px solid var(--bd);padding:10px 0}.cm b{font-size:14px}.cm .ptxt{margin-top:4px;font-size:15px}
+.cats{display:grid;gap:8px;margin-top:8px}
+.cats label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--bd);border-radius:12px;padding:10px;cursor:pointer;font-size:14px}
+.cats label:has(input:checked){border-color:var(--ac)}
+.cats input{width:auto;margin:3px 0 0}.cats small{display:block;color:var(--mut)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:10px;line-height:1.5}.chk input{width:auto;margin:3px 0 0;flex:0 0 auto}
+.cnt{font-size:12px;color:var(--mut);text-align:right}
+input[type=file]{padding:10px}
 </style>
 </head>
 <body>
@@ -134,6 +157,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:8px}
 <p>60초 안에 최대한 많이! 실패하면 그 단계를 다시 해요. 1개 완성 = 100점</p></div>
 <button id="go">게임 시작</button>
 <button id="rk1" class="sub">🏆 전체 랭킹 보기</button>
+<button id="cm1" class="sub">💬 커뮤니티</button>
 <button id="dsh" class="sub" hidden>📊 운영 대시보드(운영진)</button>
 <button id="adm" class="sub" hidden>⚙️ 명단 관리(운영진)</button>
 <p id="bestHome" style="text-align:center"></p>
@@ -170,7 +194,16 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:8px}
 </div>
 <div class="g2">
 <div class="card"><b>🏆 랭킹 TOP 10</b><p style="font-size:13px">선택 기간 최고 점수 · 최고 <span id="k_best">-</span>점 · 완료 판 평균 <span id="k_avg">-</span>점</p><table class="tb" id="rtb"></table></div>
-<div class="card"><b>💬 커뮤니티 현황</b><p>랭킹 조회 <b id="k_rv">-</b>회</p><p style="font-size:13px">게시글·댓글·사진 집계는 커뮤니티 기능을 만들면 여기에 추가돼요.</p></div>
+<div class="card"><b>💬 커뮤니티 현황</b>
+<div class="kpi" style="grid-template-columns:repeat(3,1fr)">
+<div><span>게시글</span><b id="c_posts">-</b><small id="c_cat"></small></div>
+<div><span>댓글</span><b id="c_cmts">-</b><small>랭킹 조회 <span id="k_rv" style="display:inline">-</span>회</small></div>
+<div><span>인증 사진</span><b id="c_photo">-</b><small id="c_up"></small></div>
+</div>
+<p style="font-size:13px;margin-top:10px">글·댓글 쓴 훈련생 <b id="c_wr">-</b>명 · 숨김 <b id="c_hid">-</b>건 · 삭제된 글 <b id="c_del">-</b>건</p>
+<p style="font-size:13px" id="c_cmp"></p>
+<b style="display:block;margin-top:8px;font-size:14px">최근 게시글 <span style="font-weight:400;color:var(--mut)">(누르면 열려요)</span></b>
+<table class="tb" id="c_rt"></table></div>
 </div>
 <div class="card"><b>⬇️ CSV 데이터 다운로드</b><p style="font-size:13px">위에서 고른 기간으로 내려받아요. 엑셀에서 바로 열리고, 시각은 한국 시간이에요.</p>
 <div class="csv">
@@ -178,10 +211,54 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:8px}
 <p><b>게임 세션 데이터</b><br>게임 한 판마다 시작·종료 시각, 결과, 점수, 실패 수</p><button data-csv="sessions">받기</button>
 <p><b>사용자 행동 로그</b><br>게임 안 단계 성공·실패·완성·종료 이벤트</p><button data-csv="events">받기</button>
 <p><b>접속 로그</b><br>로그인·로그아웃·페이지 방문·랭킹 조회</p><button data-csv="access">받기</button>
+<p><b>커뮤니티 활동 데이터</b><br>게시글·댓글·사진 업로드 한 줄씩 (카테고리, 내용, 숨김·삭제 여부)</p><button data-csv="community">받기</button>
 </div><p id="cmsg"></p></div>
 <button id="dbk" class="sub">돌아가기</button>
 </section>
 <div id="tip" hidden></div>
+
+<section id="comm" hidden>
+<h1>💬 커뮤니티</h1>
+<p>게임 소감, 박정선 인증 사진, 응원 한마디를 나눠요.</p>
+<button id="cwrite">✏️ 글쓰기</button>
+<div class="tabs" id="ctabs">
+<button data-c="" class="on">전체</button><button data-c="review">📝 GAME REVIEW</button><button data-c="photo">📷 REAL 박정선 인증</button><button data-c="cheer">📣 CHEER UP</button><button data-c="mine">내 글</button>
+</div>
+<div id="clist"></div>
+<p id="cmsg2" style="text-align:center"></p>
+<button id="cmore" class="sub" hidden>더 보기</button>
+<button id="cbk" class="sub">홈으로</button>
+</section>
+
+<section id="post" hidden>
+<div class="card" id="pd"></div>
+<div class="card"><b>💬 댓글 <span id="pcn"></span></b><div id="pcl"></div>
+<textarea id="pct" maxlength="500" placeholder="응원 댓글을 남겨 주세요 (500자까지)" style="min-height:80px"></textarea>
+<button id="pcb">댓글 등록</button><p id="pcm"></p></div>
+<button id="pbk" class="sub">목록으로</button>
+</section>
+
+<section id="write" hidden>
+<h1 id="wh">✏️ 글쓰기</h1>
+<div class="card" id="wcat"><b>카테고리</b>
+<div class="cats">
+<label><input type="radio" name="wc" value="review" checked><span>📝 <b>GAME REVIEW</b><small>게임 소감, 어려웠던 단계, 최고 기록 후기</small></span></label>
+<label><input type="radio" name="wc" value="photo"><span>📷 <b>REAL 박정선 인증</b><small>오프라인에서 받은 박정선을 친구들과 먹는 인증 사진</small></span></label>
+<label><input type="radio" name="wc" value="cheer"><span>📣 <b>CHEER UP</b><small>친구 응원, 축하, 소통</small></span></label>
+</div></div>
+<div class="card"><b>제목</b><input id="wt" maxlength="60" placeholder="제목 (60자까지)" autocomplete="off">
+<b style="display:block;margin-top:12px">내용</b><textarea id="wb" maxlength="2000" placeholder="내용 (2000자까지)"></textarea><div class="cnt" id="wn">0 / 2000</div></div>
+<div class="card" id="wph"><b>📷 사진 <span id="wreq" style="color:var(--mut);font-weight:400">(선택)</span></b>
+<p style="font-size:13px">JPG · PNG 사진 1장 (20MB 이하). 올릴 때 자동으로 작게 줄이고, 사진 속 위치 정보는 지워져요.</p>
+<input type="file" id="wf" accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
+<img id="wpv" class="ph" hidden alt="첨부한 사진 미리보기">
+<button id="wfx" class="sub" hidden>사진 빼기</button>
+<label class="chk" id="wcl" hidden><input type="checkbox" id="wok"><span>사진에 나온 <b>모든 사람에게 게시 동의</b>를 받았어요. 동의하지 않은 사람의 얼굴은 나오지 않게 했어요.</span></label></div>
+<p style="font-size:13px">욕설·비방·개인정보가 담긴 글이나 부적절한 사진은 운영진이 숨기거나 삭제할 수 있어요.</p>
+<button id="wgo">등록하기</button><p id="wmsg" style="text-align:center"></p>
+<button id="wbk" class="sub">취소</button>
+</section>
+
 
 <section id="result" hidden>
 <div class="card"><div class="big">🍡</div><h1 style="text-align:center" id="rs"></h1>
@@ -192,6 +269,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:8px}
 <div class="stat"><span>가장 많이 실패한 단계</span><b id="r5"></b></div></div>
 <button id="again">다시 도전</button>
 <button id="rk2" class="sub">🏆 전체 랭킹 보기</button>
+<button id="rv1" class="sub">📝 소감 남기기</button>
 </section>
 
 <section id="rank" hidden>
@@ -267,15 +345,15 @@ function sfx(n,a){if(sndOn)try{SFX[n](a)}catch(e){}}
 function sndBtn(){$('#snd').textContent=sndOn?'🔊 소리 켬':'🔇 소리 끔';$('#snd').setAttribute('aria-pressed',String(sndOn))}
 
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-let me=null,isAdm=false,S=null,log=[],best=0,down=null,q=Promise.resolve(),authed=false,cur='';
-function view(id){['login','admin','home','game','result','rank','dash'].forEach(v=>$('#'+v).hidden=v!==id);document.body.classList.toggle('wide',id==='dash');
+let me=null,myUid=null,isAdm=false,S=null,log=[],best=0,down=null,q=Promise.resolve(),authed=false,cur='';
+function view(id){['login','admin','home','game','result','rank','dash','comm','post','write'].forEach(v=>$('#'+v).hidden=v!==id);document.body.classList.toggle('wide',id==='dash');
  if(id!==cur){cur=id;alog('PAGE_VIEW',id)}if(id!=='dash')stopDash()}
 /* 접속 기록 (훈련생 번호·이름·시각은 서버가 채워요) */
 function alog(e,page){if(!authed)return Promise.resolve();return sb.from('access_logs').insert({event:e,page:page||null}).then(()=>{},()=>{})}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 
 /* ---------- 새 버전 자동 반영 (휴대폰이 옛 파일을 기억하고 있으면 한 번 새로 불러와요) ---------- */
-const APP_VER='2026-12-18-m1';
+const APP_VER='2026-12-18-c2';
 function checkVer(){
  fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/APP_VER='([^']+)'/);if(!m||m[1]===APP_VER)return;
@@ -291,13 +369,13 @@ async function boot(){
  try{
   let {data:{session}}=await sb.auth.getSession();
   if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error}
-  authed=true;alog('PAGE_VIEW','login');
+  authed=true;myUid=(await sb.auth.getSession()).data.session.user.id;alog('PAGE_VIEW','login');
   const r=await sb.rpc('claim_trainee',{p_input:''});
-  const {data:a}=await sb.from('admins').select('uid').maybeSingle();
-  isAdm=!!a;$('#adm').hidden=!isAdm;$('#dsh').hidden=!isAdm;
+  await checkAdm();
   if(r.data&&r.data.rid){me=r.data;await alog('LOGIN','auto');enter()}
  }catch(e){$('#lmsg').textContent='서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.'}
 }
+async function checkAdm(){try{const {data:a}=await sb.from('admins').select('uid').maybeSingle();isAdm=!!a}catch(e){isAdm=false}$('#adm').hidden=!isAdm;$('#dsh').hidden=!isAdm}
 function enter(){$('#who').textContent=me.name+' 훈련생, 환영해요!';view('home')}
 const LERR={not_found:'명단에서 찾을 수 없어요. 번호나 이름을 다시 확인해 주세요.',duplicate_name:'같은 이름이 여러 명이에요. 훈련생 번호로 입력해 주세요.',already_used:'이미 다른 기기·계정에서 사용 중인 훈련생이에요. 운영진에게 문의해 주세요.',too_many_devices:'이 번호로 입장한 기기가 너무 많아요. 쓰지 않는 기기에서 로그아웃하거나 운영진에게 문의해 주세요.',not_authenticated:'접속 상태를 확인하지 못했어요. 새로고침해 주세요.'};
 $('#lbtn').onclick=async()=>{
@@ -306,7 +384,7 @@ $('#lbtn').onclick=async()=>{
  const r=await sb.rpc('claim_trainee',{p_input:v});
  if(r.error||!r.data){m.textContent='확인에 실패했어요. 잠시 후 다시 시도해 주세요.';return}
  if(r.data.error){m.textContent=LERR[r.data.error]||'확인에 실패했어요.';return}
- me=r.data;m.textContent='';await alog('LOGIN','form');enter();
+ me=r.data;m.textContent='';await checkAdm();await alog('LOGIN','form');enter();
 };
 $('#lid').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lbtn').click()});
 
@@ -486,7 +564,7 @@ async function loadDash(){
  const set=(k,v)=>$('#'+k).textContent=v;
  set('k_on',d.online_now+'명');set('k_play',d.playing_now);set('k_part',d.participants+'명');set('k_roster',d.roster);
  set('k_start',d.starts+'회');set('k_login',d.logins);set('k_done',d.completed+'판');set('k_rate',pct(d.completed,d.starts));
- set('k_exit',pct(d.exited,d.starts));set('k_exn',d.exited);set('k_best',d.best);set('k_avg',d.avg_score);set('k_rv',d.rank_views);
+ set('k_exit',pct(d.exited,d.starts));set('k_exn',d.exited);set('k_best',d.best);set('k_avg',d.avg_score);set('k_rv',d.rank_views);loadComm(R);
  const H=[...Array(24).keys()].map(h=>h+'시'),multi=!R.f||!R.t||R.f!==R.t;
  $('#hnote').textContent=multi?'선택한 기간의 같은 시간대를 모두 더한 값이에요 (한국 시간).':'한국 시간 기준이에요.';
  bars('#hch','#hcx',d.hourly,H,'회');
@@ -524,7 +602,12 @@ const CSV={
   ['ID',r=>r.id],['세션ID',r=>r.sid],['훈련생번호',r=>r.rid],['이벤트',r=>r.event],['기록시각',r=>KST(r.created_at)],['게임시작후ms',r=>r.elapsed_ms],
   ['단계',r=>r.step],['단계이름',r=>r.step?STEPS[r.step-1].n:''],['단계소요ms',r=>r.step_ms],['실패유형',r=>r.fail_type?(FAIL[r.fail_type]||r.fail_type):''],['점수',r=>r.score],['완성개수',r=>r.count]]},
  access:{n:'접속로그',get:R=>fetchAll(()=>{let x=sb.from('access_logs').select('*');if(R.f0)x=x.gte('created_at',R.f0);if(R.t1)x=x.lt('created_at',R.t1);return x.order('id')}),cols:[
-  ['ID',r=>r.id],['훈련생번호',r=>r.rid],['이름',r=>r.name],['기기계정',r=>r.uid],['이벤트',r=>r.event],['페이지',r=>r.page],['시각',r=>KST(r.created_at)]]}
+  ['ID',r=>r.id],['훈련생번호',r=>r.rid],['이름',r=>r.name],['기기계정',r=>r.uid],['이벤트',r=>r.event],['페이지',r=>r.page],['대상ID',r=>r.ref],['세부',r=>r.info],['시각',r=>KST(r.created_at)]]},
+ community:{n:'커뮤니티활동',get:R=>fetchAll(()=>sb.rpc('admin_community_rows',{p_from:R.f,p_to:R.t})),cols:[
+  ['구분',r=>({post:'게시글',comment:'댓글',photo_upload:'사진업로드'})[r.kind]],['ID',r=>r.id],['게시글ID',r=>r.post_id],['훈련생번호',r=>r.rid],['이름',r=>r.name],
+  ['카테고리',r=>r.category?CAT[r.category].slice(3):''],['제목',r=>r.title],['내용(업로드는 오류)',r=>r.body],['내용글자수',r=>r.kind==='photo_upload'?'':(r.body||'').length],['사진첨부',r=>r.has_photo==null?'':r.has_photo?'Y':'N'],
+  ['인물동의',r=>r.photo_consent==null?'':r.photo_consent?'Y':'N'],['업로드성공',r=>r.upload_ok==null?'':r.upload_ok?'Y':'N'],['파일크기',r=>r.size_bytes],['댓글수',r=>r.comments],
+  ['숨김',r=>r.hidden==null?'':r.hidden?'Y':'N'],['삭제',r=>r.deleted_by||''],['작성시각',r=>KST(r.created_at)],['수정시각',r=>KST(r.updated_at)],['삭제시각',r=>KST(r.deleted_at)]]}
 };
 document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=async()=>{
  const k=b.dataset.csv,c=CSV[k],R=range(),m=$('#cmsg');b.disabled=true;m.textContent=c.n+' 데이터를 모으는 중…';
@@ -532,6 +615,152 @@ document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=async()=>{
  catch(e){m.textContent='내려받지 못했어요: '+(e.message||e)}
  b.disabled=false;
 });
+/* 대시보드 · 커뮤니티 현황 */
+async function loadComm(R){
+ const r=await sb.rpc('admin_community',{p_from:R.f,p_to:R.t});
+ if(r.error){$('#c_cmp').textContent='커뮤니티 집계를 불러오지 못했어요 (community_patch.sql 을 실행했는지 확인해 주세요).';return}
+ const d=r.data,set=(k,v)=>$('#'+k).textContent=v;
+ set('c_posts',d.posts+'개');set('c_cat','리뷰 '+d.review+' · 인증 '+d.photo+' · 응원 '+d.cheer);set('c_cmts',d.comments+'개');
+ set('c_photo',d.with_photo+'장');set('c_up','업로드 실패 '+d.uploads_fail+'회');set('c_wr',d.writers);set('c_hid',d.hidden);set('c_del',d.deleted);
+ const A=d.cmp_active,N=d.cmp_inactive,f=x=>x?x.n+'명 · 평균 '+x.avg_plays+'판 · 최고점 평균 '+x.avg_best+'점':'없음';
+ set('c_cmp','게임 참여자 중 커뮤니티 활동한 사람: '+f(A)+' / 활동 안 한 사람: '+f(N));
+ const rt=$('#c_rt');rt.textContent='';const th=el('tr');th.append(el('th',null,'카테고리'),el('th',null,'제목'),el('th',null,'작성자'),el('th','n','댓글'),el('th',null,'상태'));rt.append(th);
+ if(!d.recent.length){const tr=el('tr'),td=el('td',null,'아직 글이 없어요');td.colSpan=5;tr.append(td);rt.append(tr)}
+ d.recent.forEach(x=>{const tr=el('tr');tr.append(el('td',null,CAT[x.category].split(' ')[0]),el('td',null,x.title),el('td',null,x.name+' '+x.rid),el('td','n',x.comments),el('td',null,x.deleted?'삭제됨':x.hidden?'숨김':'공개'));
+  if(!x.deleted){tr.style.cursor='pointer';tr.onclick=()=>openPost(x.id)}rt.append(tr)});
+}
+/* ---------- 커뮤니티 (게시판 + 박정선 인증 사진) ---------- */
+const BUCKET='community-photos';
+const CAT={review:'📝 GAME REVIEW',photo:'📷 REAL 박정선 인증',cheer:'📣 CHEER UP'};
+const CERR={not_member:'명단 확인 후 이용할 수 있어요. 다시 입장해 주세요.',bad_length:'제목과 내용을 확인해 주세요.',too_fast:'조금 천천히! 잠시 후 다시 올려 주세요.',photo_required:'박정선 인증 글에는 사진이 꼭 필요해요.',consent_required:'사진 속 인물 동의 확인에 체크해 주세요.',bad_photo:'사진을 다시 첨부해 주세요.',not_allowed:'권한이 없거나 이미 사라진 글이에요.',bad_category:'카테고리를 골라 주세요.'};
+const cerr=e=>{const m=(e&&e.message)||'';for(const k in CERR)if(m.includes(k))return CERR[k];return '잠시 후 다시 시도해 주세요.'};
+let cCat='',cLast=null,cPost=null,cEdit=null,wFile=null,purl={};
+function ago(t){const s=(Date.now()-new Date(t))/1000;if(s<60)return '방금';if(s<3600)return Math.floor(s/60)+'분 전';if(s<86400)return Math.floor(s/3600)+'시간 전';return KST(t).slice(5,16).replace('-','/')}
+async function signUrls(paths){
+ const need=[...new Set(paths.filter(p=>p&&!purl[p]))];if(!need.length)return;
+ const r=await sb.storage.from(BUCKET).createSignedUrls(need,3600);
+ (r.data||[]).forEach(x=>{if(x.signedUrl)purl[x.path]=x.signedUrl});
+}
+function photoEl(p){const i=el('img','ph');i.alt='박정선 인증 사진';i.loading='lazy';if(purl[p])i.src=purl[p];else i.hidden=true;return i}
+async function openComm(c){
+ if(c!=null)cCat=c;view('comm');
+ document.querySelectorAll('#ctabs button').forEach(b=>b.classList.toggle('on',b.dataset.c===cCat));
+ $('#clist').textContent='';cLast=null;await loadPosts();
+}
+async function loadPosts(){
+ const m=$('#cmsg2');m.textContent='불러오는 중…';$('#cmore').hidden=true;
+ const r=await sb.rpc('community_list',{p_cat:cCat&&cCat!=='mine'?cCat:null,p_before:cLast,p_mine:cCat==='mine'});
+ if(r.error){m.textContent='글을 불러오지 못했어요. '+(/community_list/.test(r.error.message)?'(community_patch.sql 을 실행했는지 확인해 주세요)':cerr(r.error));return}
+ const L=r.data||[];await signUrls(L.map(x=>x.photo));
+ m.textContent=!L.length&&cLast==null?(cCat==='mine'?'아직 쓴 글이 없어요.':'아직 글이 없어요. 첫 글을 남겨 보세요!'):'';
+ L.forEach(x=>{
+  const d=el('div','card pcard'),b=el('div');b.append(el('span','badge',CAT[x.category]));if(x.hidden)b.append(el('span','badge hid','🙈 숨김'));
+  d.append(b,el('h3',null,x.title));if(x.photo)d.append(photoEl(x.photo));d.append(el('p','pv',x.body));
+  d.append(el('div','meta',x.name+(x.mine?' (나)':'')+(isAdm&&x.rid?' · '+x.rid:'')+' · '+ago(x.created_at)+' · 💬 '+x.comments));
+  d.onclick=()=>openPost(x.id);$('#clist').append(d);
+ });
+ if(L.length)cLast=L[L.length-1].id;$('#cmore').hidden=L.length<20;
+}
+async function openPost(id){
+ view('post');const pd=$('#pd');pd.textContent='불러오는 중…';$('#pcl').textContent='';$('#pcn').textContent='';$('#pcm').textContent='';
+ const r=await sb.rpc('community_get',{p_id:id});
+ if(r.error||!r.data){pd.textContent=r.error?cerr(r.error):'삭제되었거나 볼 수 없는 글이에요.';cPost=null;return}
+ const P=r.data.post,C=r.data.comments;cPost=P;await signUrls([P.photo]);pd.textContent='';
+ const b=el('div');b.append(el('span','badge',CAT[P.category]));if(P.hidden)b.append(el('span','badge hid','🙈 운영진이 숨긴 글'+(P.hidden_reason?' · '+P.hidden_reason:'')));
+ pd.append(b,el('h1',null,P.title),el('div','meta',P.name+(P.mine?' (나)':'')+(isAdm&&P.rid?' · '+P.rid:'')+' · '+KST(P.created_at).slice(0,16)+(P.updated_at?' · 수정됨':'')));
+ if(P.photo)pd.append(photoEl(P.photo));pd.append(el('div','ptxt',P.body));
+ const a=el('div','acts');
+ if(P.mine){const e=el('button','sub','수정');e.onclick=()=>openWrite(P);a.append(e)}
+ if(P.mine||isAdm){const x=el('button','dng','삭제');x.onclick=()=>delPost(P);a.append(x)}
+ if(isAdm){const h=el('button','sub',P.hidden?'다시 보이기':'숨기기');h.onclick=()=>hide('post',P.id,!P.hidden);a.append(h)}
+ if(a.children.length)pd.append(a);
+ $('#pcn').textContent=C.length;
+ if(!C.length)$('#pcl').append(el('p',null,'첫 댓글을 남겨 주세요!'));
+ C.forEach(c=>{const d=el('div','cm');d.append(el('b',null,c.name+(c.mine?' (나)':'')+(isAdm&&c.rid?' · '+c.rid:'')),el('span','meta',' · '+ago(c.created_at)));
+  if(c.hidden)d.append(el('span','badge hid','🙈 숨김'));d.append(el('div','ptxt',c.body));
+  const ca=el('div','acts');
+  if(c.mine||isAdm){const x=el('button','dng','삭제');x.onclick=async()=>{if(!confirm('댓글을 삭제할까요?'))return;const r=await sb.rpc('comment_delete',{p_id:c.id});r.error?$('#pcm').textContent=cerr(r.error):openPost(P.id)};ca.append(x)}
+  if(isAdm){const h=el('button','sub',c.hidden?'다시 보이기':'숨기기');h.onclick=()=>hide('comment',c.id,!c.hidden);ca.append(h)}
+  if(ca.children.length)d.append(ca);$('#pcl').append(d)});
+ $('#pcb').disabled=!!P.hidden&&!isAdm;
+}
+async function hide(kind,id,on){
+ let why=null;if(on&&kind==='post'){why=prompt('숨기는 이유 (작성자에게 보여요, 비워도 돼요)','');if(why===null)return}
+ const r=await sb.rpc('admin_hide',{p_kind:kind,p_id:id,p_hidden:on,p_reason:why});
+ if(r.error){$('#pcm').textContent=cerr(r.error);return}openPost(cPost?cPost.id:id);
+}
+async function delPost(P){
+ if(!confirm('이 글을 삭제할까요? 사진도 함께 지워져요.'))return;
+ const r=await sb.rpc('post_delete',{p_id:P.id});
+ if(r.error){$('#pcm').textContent=cerr(r.error);return}
+ if(r.data){await sb.storage.from(BUCKET).remove([r.data]).catch(()=>{});delete purl[r.data]}
+ openComm();
+}
+$('#pcb').onclick=async()=>{
+ const t=$('#pct').value.trim(),m=$('#pcm');if(!t||!cPost)return;
+ $('#pcb').disabled=true;const r=await sb.rpc('comment_create',{p_post:cPost.id,p_body:t});$('#pcb').disabled=false;
+ if(r.error){m.textContent=cerr(r.error);return}$('#pct').value='';openPost(cPost.id);
+};
+/* 글쓰기 / 수정 */
+function wcat(){return(document.querySelector('input[name=wc]:checked')||{}).value}
+function wsync(){const c=wcat();$('#wreq').textContent=c==='photo'?'(필수)':'(선택)';$('#wcl').hidden=!wFile;$('#wfx').hidden=!wFile;$('#wn').textContent=$('#wb').value.length+' / 2000'}
+function clearPhoto(){wFile=null;$('#wf').value='';const p=$('#wpv');if(p.src.startsWith('blob:'))URL.revokeObjectURL(p.src);p.hidden=true;p.removeAttribute('src');$('#wok').checked=false;wsync()}
+function openWrite(P,pre){
+ cEdit=P||null;view('write');$('#wmsg').textContent='';clearPhoto();
+ $('#wh').textContent=P?'✏️ 글 수정':'✏️ 글쓰기';$('#wgo').textContent=P?'수정하기':'등록하기';
+ $('#wcat').hidden=!!P;$('#wph').hidden=!!P;
+ $('#wt').value=P?P.title:(pre&&pre.title)||'';$('#wb').value=P?P.body:(pre&&pre.body)||'';
+ const c=P?P.category:(pre&&pre.cat)||(cCat&&cCat!=='mine'?cCat:'review');document.querySelectorAll('input[name=wc]').forEach(r=>r.checked=r.value===c);wsync();
+}
+// 사진을 실제 이미지로 읽어 다시 그려서 JPG 로 새로 만듭니다 (이미지가 아닌 파일은 여기서 걸러지고, 숨은 데이터·위치 정보도 사라져요)
+async function shrink(f){
+ if(!/^image\//.test(f.type||'image/'))throw new Error('type');
+ if(f.size>20*1024*1024)throw new Error('size');
+ let img;
+ try{img=await createImageBitmap(f,{imageOrientation:'from-image'})}
+ catch(e){img=await new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('decode'))};i.src=u})}
+ const W=img.width||img.naturalWidth,H=img.height||img.naturalHeight;if(!W||!H)throw new Error('decode');
+ const k=Math.min(1,1600/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);if(img.close)img.close();
+ for(const qy of[.85,.7,.55]){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',qy));if(b&&b.size<=2.8*1024*1024)return b}
+ throw new Error('size');
+}
+$('#wf').onchange=async()=>{
+ const f=$('#wf').files[0],m=$('#wmsg');if(!f){clearPhoto();return}
+ m.textContent='사진을 준비하는 중…';
+ try{const b=await shrink(f);wFile={blob:b,orig:f.size,type:f.type};const p=$('#wpv');p.src=URL.createObjectURL(b);p.hidden=false;m.textContent='';wsync()}
+ catch(e){const t=e.message==='size'?'사진이 너무 커요. 20MB 이하 사진을 골라 주세요.':'이 파일은 올릴 수 없어요. JPG·PNG 사진을 골라 주세요.';
+  clearPhoto();m.textContent=t;authed&&sb.rpc('photo_log',{p_path:null,p_ok:false,p_mime:(f.type||'').slice(0,50),p_orig:f.size,p_error:e.message||'decode'}).then(()=>{},()=>{})}
+};
+$('#wfx').onclick=clearPhoto;$('#wok').onchange=()=>$('#wmsg').textContent='';
+document.querySelectorAll('input[name=wc]').forEach(r=>r.onchange=wsync);$('#wb').oninput=wsync;
+$('#wgo').onclick=async()=>{
+ const t=$('#wt').value.trim(),b=$('#wb').value.trim(),c=wcat(),m=$('#wmsg'),btn=$('#wgo');
+ if(!t||!b){m.textContent='제목과 내용을 모두 적어 주세요.';return}
+ if(cEdit){btn.disabled=true;const r=await sb.rpc('post_update',{p_id:cEdit.id,p_title:t,p_body:b});btn.disabled=false;
+  if(r.error){m.textContent=cerr(r.error);return}openPost(cEdit.id);return}
+ if(c==='photo'&&!wFile){m.textContent=CERR.photo_required;return}
+ if(wFile&&!$('#wok').checked){m.textContent=CERR.consent_required;return}
+ btn.disabled=true;let path=null;
+ try{
+  if(wFile){
+   m.textContent='사진 올리는 중…';
+   path=myUid+'/'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12))+'.jpg';
+   const u=await sb.storage.from(BUCKET).upload(path,wFile.blob,{contentType:'image/jpeg',upsert:false});
+   await sb.rpc('photo_log',{p_path:u.error?null:path,p_ok:!u.error,p_mime:'image/jpeg',p_size:wFile.blob.size,p_orig:wFile.orig,p_error:u.error?String(u.error.message).slice(0,300):null});
+   if(u.error){m.textContent='사진을 올리지 못했어요. 잠시 후 다시 시도해 주세요.';btn.disabled=false;return}
+  }
+  m.textContent='등록 중…';
+  const r=await sb.rpc('post_create',{p_cat:c,p_title:t,p_body:b,p_photo:path,p_consent:!!path&&$('#wok').checked});
+  if(r.error){if(path)sb.storage.from(BUCKET).remove([path]).catch(()=>{});m.textContent=cerr(r.error);btn.disabled=false;return}
+  btn.disabled=false;clearPhoto();cCat='';openPost(r.data);
+ }catch(e){m.textContent='등록하지 못했어요. 잠시 후 다시 시도해 주세요.';btn.disabled=false}
+};
+$('#wbk').onclick=()=>cEdit?openPost(cEdit.id):openComm();
+$('#cm1').onclick=()=>openComm('');$('#cbk').onclick=()=>view('home');$('#pbk').onclick=()=>openComm();$('#cwrite').onclick=()=>openWrite();
+$('#cmore').onclick=loadPosts;
+document.querySelectorAll('#ctabs button').forEach(b=>b.onclick=()=>openComm(b.dataset.c));
+$('#rv1').onclick=()=>{const s=S?S.done*100:0;openWrite(null,{cat:'review',title:'오늘 '+s+'점 기록했어요!',body:''})};
 boot();
 </script>
 </body>
