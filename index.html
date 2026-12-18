@@ -9,7 +9,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#1d1517;--fg:#f6e9e6;--card:#2a1e21;--ac:#ff7a93;--mut:#b9a3a0;--ok:#5fd08a;--bad:#ff6b6b;--bd:#4a3438;color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
-main{max-width:440px;margin:0 auto;padding:16px}
+main{max-width:440px;margin:0 auto;padding:56px 16px 16px}
 h1{font-size:22px;margin:8px 0 4px}p{margin:6px 0;color:var(--mut);line-height:1.5}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-top:12px}
 button{font:inherit;font-weight:700;background:var(--ac);color:#fff;border:0;border-radius:12px;padding:14px 20px;width:100%;margin-top:12px;cursor:pointer}
@@ -65,10 +65,12 @@ ol{padding-left:20px;margin:8px 0;line-height:1.7;font-size:14px}
 #mk{position:absolute;top:-4px;width:8px;height:36px;background:var(--fg);border-radius:4px}
 .stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd);font-size:15px}
 .big{font-size:44px;text-align:center;margin:4px 0}
+#snd{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;width:auto;margin:0;padding:8px 12px;border-radius:20px;font-size:14px;background:var(--card);color:var(--fg);border:2px solid var(--bd);z-index:9}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
+<button id="snd" type="button" aria-label="소리 켜기/끄기"></button>
 <main>
 <section id="login" hidden>
 <h1>🍓 2027 박정선 챌린지</h1>
@@ -154,6 +156,43 @@ const FX=[
 '<span class="em">📜</span>',
 '<div class="ball"><span class="rib">🎀</span>🍓</div>'];
 const $=s=>document.querySelector(s);
+/* ---------- 효과음 (음원 파일 없이 브라우저에서 바로 만들어요 · 게임 규칙과 기록에는 영향 없음) ---------- */
+let AC=null,NB=null,sndOn=true;try{sndOn=localStorage.getItem('pjs_sound')!=='off'}catch(e){}
+function ac(){
+ if(!sndOn)return null;
+ try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();
+  NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}
+}
+function env(g,t,a,v,dur){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
+function tone(f,dur,o){o=o||{};const c=ac();if(!c)return;const t=c.currentTime+(o.at||0),os=c.createOscillator(),g=c.createGain();
+ os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+ env(g,t,o.a||0.005,o.v||0.25,dur);os.connect(g).connect(c.destination);os.start(t);os.stop(t+dur+0.05)}
+function noise(dur,o){o=o||{};const c=ac();if(!c)return;const t=c.currentTime+(o.at||0),src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+ src.buffer=NB;src.loop=true;f.type=o.ft||'bandpass';f.Q.value=o.q||1;f.frequency.setValueAtTime(o.f||1000,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+ env(g,t,o.a||0.005,o.v||0.3,dur);src.connect(f).connect(g).connect(c.destination);src.start(t,Math.random()*0.5);src.stop(t+dur+0.05)}
+let holdSnd=null;
+const SFX={
+ box(){noise(.12,{ft:'lowpass',f:500,v:.5});tone(90,.12,{to:60,v:.35})},                       // 상자 두드리는 '툭'
+ boxOpen(){noise(.25,{f:1800,to:600,q:.8,v:.25});tone(300,.18,{to:520,type:'triangle',v:.15,at:.05})}, // 뚜껑 열림
+ slice(){noise(.22,{ft:'bandpass',f:5000,to:1500,q:2,v:.45,a:.02});tone(2600,.35,{type:'sine',v:.06,at:.05});tone(3900,.25,{v:.04,at:.05})}, // 칼로 '슥' 베는 소리 + 칼날 울림
+ dough(n){tone(180+n*45,.16,{to:120+n*45,type:'sine',v:.35});noise(.06,{ft:'lowpass',f:700,v:.2})}, // 말랑한 '뽁' (누를수록 조금씩 높아짐)
+ plop(){tone(700,.12,{to:220,v:.35});noise(.05,{ft:'lowpass',f:900,v:.2,at:.02})},              // 딸기 '퐁'
+ squeezeStart(ms){const c=ac();if(!c)return;const t=c.currentTime,os=c.createOscillator(),g=c.createGain();os.type='triangle';os.frequency.setValueAtTime(160,t);os.frequency.linearRampToValueAtTime(420,t+ms/1000);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.05);os.connect(g).connect(c.destination);os.start(t);holdSnd={os:os,g:g}},
+ squeezeStop(){if(!holdSnd||!AC)return;const t=AC.currentTime;holdSnd.g.gain.cancelScheduledValues(t);holdSnd.g.gain.setValueAtTime(holdSnd.g.gain.value||.1,t);holdSnd.g.gain.exponentialRampToValueAtTime(0.0001,t+.06);holdSnd.os.stop(t+.08);holdSnd=null},
+ wrap(){noise(.2,{ft:'highpass',f:3000,v:.25,a:.03});noise(.15,{ft:'bandpass',f:6000,q:3,v:.15,at:.06})}, // 랩 바스락
+ paper(){noise(.3,{f:2500,to:4000,q:.7,v:.22,a:.04})},                                            // 한지 사각
+ ribbon(n){tone(n>1?1175:880,.25,{type:'triangle',v:.2})},                                          // 리본 '띵'
+ ok(){tone(1320,.12,{v:.12})},                                                                    // 단계 성공
+ item(){[784,988,1175,1568].forEach((f,i)=>tone(f,.18,{type:'triangle',v:.18,at:i*.07}))},       // 1개 완성
+ fail(){tone(150,.22,{type:'square',v:.12,to:110})},                                              // 실패
+ start(){tone(660,.1,{v:.15});tone(990,.15,{v:.15,at:.1})},
+ end(){[784,659,523].forEach((f,i)=>tone(f,.25,{type:'triangle',v:.18,at:i*.15}))}
+};
+function sfx(n,a){if(sndOn)try{SFX[n](a)}catch(e){}}
+function sndBtn(){$('#snd').textContent=sndOn?'🔊 소리 켬':'🔇 소리 끔';$('#snd').setAttribute('aria-pressed',String(sndOn))}
+
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 let me=null,isAdm=false,S=null,log=[],best=0,down=null,q=Promise.resolve();
 function view(id){['login','admin','home','game','result','rank'].forEach(v=>$('#'+v).hidden=v!==id)}
@@ -186,6 +225,7 @@ $('#lid').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lbtn').click()})
 
 /* ---------- 게임 ---------- */
 function start(){
+ sfx('start');
  S={t0:performance.now(),start:Date.now(),sid:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10)),sent:0,step:0,prog:0,done:0,fails:0,fs:{},on:true,hold:null,st:performance.now()};
  log=[];S.log=log;ev('GAME_START',{});flush('playing');
  S.iv=setInterval(()=>{if(S.on)flush('playing')},10000);
@@ -231,33 +271,33 @@ function flash(c){const p=$('#pad');p.className=c;setTimeout(()=>p.className='',
 function ok(){
  ev('STEP_SUCCESS',{step:S.step+1,ms:Math.round(performance.now()-S.st)});
  S.st=performance.now();draw();ghost();S.prog=0;S.step++;flash('ok');
- if(S.step>=STEPS.length){S.done++;S.step=0;ev('ITEM_COMPLETE',{count:S.done})}
+ if(S.step>=STEPS.length){S.done++;S.step=0;ev('ITEM_COMPLETE',{count:S.done});sfx('item')}else sfx('ok')
  render();
 }
-function fail(type){ev('STEP_FAIL',{step:S.step+1,type:type});S.fails++;S.fs[S.step+1]=(S.fs[S.step+1]||0)+1;S.prog=0;flash('bad');prog()}
+function fail(type){sfx('fail');ev('STEP_FAIL',{step:S.step+1,type:type});S.fails++;S.fs[S.step+1]=(S.fs[S.step+1]||0)+1;S.prog=0;flash('bad');prog()}
 const pad=$('#pad');
 pad.addEventListener('pointerdown',e=>{
  if(!S||!S.on)return;e.preventDefault();down={x:e.clientX,y:e.clientY};
  const st=STEPS[S.step];
- if(st.t==='tap'){S.prog++;draw();kick($('#stage'),'pop');S.prog>=st.c?ok():prog()}
- else if(st.t==='time'){const p=pos();(p>=st.z[0]&&p<=st.z[1])?ok():fail('timing')}
- else if(st.t==='hold'){$('#prog').textContent='꾹…';const g=$('#stage');g.style.setProperty('--ms',st.ms+'ms');g.classList.add('press');S.hold=setTimeout(()=>{S.hold=null;ok()},st.ms)}
+ if(st.t==='tap'){S.prog++;sfx(S.step===0?(S.prog>=st.c?'boxOpen':'box'):S.step===2?'dough':'ribbon',S.prog);draw();kick($('#stage'),'pop');S.prog>=st.c?ok():prog()}
+ else if(st.t==='time'){const p=pos();(p>=st.z[0]&&p<=st.z[1])?(sfx(S.step===3?'plop':'paper'),ok()):fail('timing')}
+ else if(st.t==='hold'){$('#prog').textContent='꾹…';const g=$('#stage');g.style.setProperty('--ms',st.ms+'ms');g.classList.add('press');sfx('squeezeStart',st.ms);S.hold=setTimeout(()=>{S.hold=null;sfx('squeezeStop');ok()},st.ms)}
 });
 function up(e){
  if(!S||!S.on||!down)return;const st=STEPS[S.step];
- if(st.t==='hold'&&S.hold){clearTimeout(S.hold);S.hold=null;$('#stage').classList.remove('press');fail('released')}
+ if(st.t==='hold'&&S.hold){clearTimeout(S.hold);S.hold=null;sfx('squeezeStop');$('#stage').classList.remove('press');fail('released')}
  else if(st.t==='swipe'){
   const dx=e.clientX-down.x,dy=e.clientY-down.y;
   if(Math.max(Math.abs(dx),Math.abs(dy))>=40){
    const d=Math.abs(dx)>Math.abs(dy)?'h':'v';
-   if(d===st.d[S.prog]){S.prog++;draw();const g=$('#stage'),k=g.querySelector('.knife');k?kick(k,d==='h'?'kh':'kv'):kick(g,dx>0?'sr':'sl');S.prog>=st.d.length?ok():prog()}else fail('direction');
+   if(d===st.d[S.prog]){S.prog++;sfx(S.step===1?'slice':'wrap');draw();const g=$('#stage'),k=g.querySelector('.knife');k?kick(k,d==='h'?'kh':'kv'):kick(g,dx>0?'sr':'sl');S.prog>=st.d.length?ok():prog()}else fail('direction');
   }
  }
  down=null;
 }
 pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
 function end(){
- S.on=false;if(S.hold)clearTimeout(S.hold);clearInterval(S.iv);
+ S.on=false;if(S.hold)clearTimeout(S.hold);sfx('squeezeStop');sfx('end');clearInterval(S.iv);
  const score=S.done*100;ev('GAME_TIMEOUT',{score:score,count:S.done});flush('timeout');
  if(score>best)best=score;
  let w='-',m=0;for(const k in S.fs)if(S.fs[k]>m){m=S.fs[k];w=k+'단계 '+STEPS[k-1].n+' ('+m+'회)'}
@@ -287,7 +327,7 @@ async function doFlush(G,row){
 function leaving(){
  // 게임 중 화면을 벗어나면 그 판을 '이탈'로 끝냅니다. (GAME_EXIT 가 한 번만 기록되고, 돌아와도 같은 판이 이어지지 않음)
  if(!S||!S.on)return;
- S.on=false;if(S.hold)clearTimeout(S.hold);clearInterval(S.iv);
+ S.on=false;if(S.hold)clearTimeout(S.hold);sfx('squeezeStop');clearInterval(S.iv);
  ev('GAME_EXIT',{step:S.step+1});flush('exit');view('home');
 }
 addEventListener('pagehide',leaving);
@@ -319,6 +359,7 @@ $('#rbtn').onclick=async()=>{
  m.textContent=rows.length+'명 등록'+(dup?' · 중복 번호 '+dup+'줄 합침':'')+(bad.length?' · 형식 오류 '+bad.length+'줄':'');
 };
 
+$('#snd').onclick=()=>{sndOn=!sndOn;try{localStorage.setItem('pjs_sound',sndOn?'on':'off')}catch(e){}if(!sndOn)SFX.squeezeStop();sndBtn();if(sndOn)sfx('ok')};sndBtn();
 $('#go').onclick=start;$('#again').onclick=start;
 $('#rk1').onclick=showRank;$('#rk2').onclick=showRank;$('#rkBack').onclick=()=>view('home');
 $('#adm').onclick=()=>{$('#amsg').textContent='';view('admin')};$('#abk').onclick=()=>view('home');
