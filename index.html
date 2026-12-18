@@ -67,6 +67,30 @@ ol{padding-left:20px;margin:8px 0;line-height:1.7;font-size:14px}
 .big{font-size:44px;text-align:center;margin:4px 0}
 #snd{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:10px;width:auto;margin:0;padding:8px 12px;border-radius:20px;font-size:14px;background:var(--card);color:var(--fg);border:2px solid var(--bd);z-index:9}
 [hidden]{display:none!important}
+/* ---- 운영진 대시보드 ---- */
+body.wide main{max-width:980px}
+.dh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.live{font-size:13px;color:var(--ok);font-weight:700}
+.flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.flt input{width:auto;margin:0;padding:8px 10px}
+.flt button,.csv button{width:auto;margin:0;padding:8px 14px;font-size:14px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:12px}
+.kpi div{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px}
+.kpi span{display:block;font-size:13px;color:var(--mut)}.kpi b{display:block;font-size:26px;margin-top:2px}.kpi small{color:var(--mut);font-size:12px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.ch{position:relative;display:flex;align-items:flex-end;gap:2px;height:180px;margin-top:12px;border-bottom:1px solid var(--bd);
+ background:repeating-linear-gradient(to top,transparent 0 44px,var(--bd) 44px 45px)}
+.ch i{flex:1;position:relative;height:100%;display:flex;align-items:flex-end;cursor:default}
+.ch i u{display:block;width:100%;background:var(--ac);border-radius:4px 4px 0 0;min-height:0}
+.ch i:hover u{filter:brightness(1.15)}
+.ch i em{position:absolute;bottom:calc(var(--h) + 2px);left:50%;transform:translateX(-50%);font-size:11px;font-style:normal;color:var(--fg);white-space:nowrap}
+.cx{display:flex;gap:2px;font-size:11px;color:var(--mut)}.cx span{flex:1;text-align:center;white-space:nowrap;overflow:hidden}
+#tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;z-index:20;white-space:nowrap}
+table.tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.tb th,.tb td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--bd)}.tb th{color:var(--mut);font-weight:600}.tb td.n{text-align:right}
+.csv{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;margin-top:8px;font-size:14px}
+.csv p{margin:0;font-size:13px}
+details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -102,6 +126,7 @@ ol{padding-left:20px;margin:8px 0;line-height:1.7;font-size:14px}
 <p>60초 안에 최대한 많이! 실패하면 그 단계를 다시 해요. 1개 완성 = 100점</p></div>
 <button id="go">게임 시작</button>
 <button id="rk1" class="sub">🏆 전체 랭킹 보기</button>
+<button id="dsh" class="sub" hidden>📊 운영 대시보드(운영진)</button>
 <button id="adm" class="sub" hidden>⚙️ 명단 관리(운영진)</button>
 <p id="bestHome" style="text-align:center"></p>
 <button id="out" class="sub">로그아웃</button>
@@ -114,6 +139,41 @@ ol{padding-left:20px;margin:8px 0;line-height:1.7;font-size:14px}
 <div id="pad"><div id="emo"></div><div id="hint"></div>
 <div id="tm"><div id="zone"></div><div id="mk"></div></div><div id="prog"></div></div>
 </section>
+
+<section id="dash" hidden>
+<div class="dh"><h1>📊 박정선 챌린지 운영 현황</h1><span class="live" id="dlive"></span></div>
+<div class="flt"><b>기간</b><input type="date" id="dfrom"> ~ <input type="date" id="dto">
+<button id="dtoday" class="sub">오늘</button><button id="dall" class="sub">전체 기간</button><button id="dref">새로고침</button></div>
+<p id="dmsg"></p>
+<div class="kpi">
+<div><span>지금 접속 중</span><b id="k_on">-</b><small>최근 5분 활동 · 게임 중 <span id="k_play" style="display:inline">-</span>명</small></div>
+<div><span>고유 참여 훈련생</span><b id="k_part">-</b><small>명단 <span id="k_roster" style="display:inline">-</span>명 중</small></div>
+<div><span>게임 시작 횟수</span><b id="k_start">-</b><small>로그인 <span id="k_login" style="display:inline">-</span>회</small></div>
+<div><span>완료 세션</span><b id="k_done">-</b><small>60초 끝까지 플레이</small></div>
+<div><span>게임 완료율</span><b id="k_rate">-</b><small>완료 ÷ 시작</small></div>
+<div><span>이탈률</span><b id="k_exit">-</b><small>중간 이탈 <span id="k_exn" style="display:inline">-</span>판</small></div>
+</div>
+<div class="card"><b>시간대별 게임 시작 횟수</b><p id="hnote" style="font-size:13px"></p>
+<div class="ch" id="hch"></div><div class="cx" id="hcx"></div>
+<details><summary>표로 보기</summary><table class="tb" id="htb"></table></details></div>
+<div class="g2">
+<div class="card"><b>단계별 이탈</b><p style="font-size:13px">중간에 나간 판이 어느 단계에서 멈췄는지</p><div class="ch" id="ech"></div><div class="cx" id="ecx"></div></div>
+<div class="card"><b>단계별 실패 횟수</b><p style="font-size:13px">어느 단계가 가장 어려운지</p><div class="ch" id="fch"></div><div class="cx" id="fcx"></div></div>
+</div>
+<div class="g2">
+<div class="card"><b>🏆 랭킹 TOP 10</b><p style="font-size:13px">선택 기간 최고 점수 · 최고 <span id="k_best">-</span>점 · 완료 판 평균 <span id="k_avg">-</span>점</p><table class="tb" id="rtb"></table></div>
+<div class="card"><b>💬 커뮤니티 현황</b><p>랭킹 조회 <b id="k_rv">-</b>회</p><p style="font-size:13px">게시글·댓글·사진 집계는 커뮤니티 기능을 만들면 여기에 추가돼요.</p></div>
+</div>
+<div class="card"><b>⬇️ CSV 데이터 다운로드</b><p style="font-size:13px">위에서 고른 기간으로 내려받아요. 엑셀에서 바로 열리고, 시각은 한국 시간이에요.</p>
+<div class="csv">
+<p><b>전체 사용자 데이터</b><br>훈련생별 기기 수, 로그인, 플레이·완료·이탈 횟수, 최고 점수</p><button data-csv="users">받기</button>
+<p><b>게임 세션 데이터</b><br>게임 한 판마다 시작·종료 시각, 결과, 점수, 실패 수</p><button data-csv="sessions">받기</button>
+<p><b>사용자 행동 로그</b><br>게임 안 단계 성공·실패·완성·종료 이벤트</p><button data-csv="events">받기</button>
+<p><b>접속 로그</b><br>로그인·로그아웃·페이지 방문·랭킹 조회</p><button data-csv="access">받기</button>
+</div><p id="cmsg"></p></div>
+<button id="dbk" class="sub">돌아가기</button>
+</section>
+<div id="tip" hidden></div>
 
 <section id="result" hidden>
 <div class="card"><div class="big">🍡</div><h1 style="text-align:center" id="rs"></h1>
@@ -199,8 +259,11 @@ function sfx(n,a){if(sndOn)try{SFX[n](a)}catch(e){}}
 function sndBtn(){$('#snd').textContent=sndOn?'🔊 소리 켬':'🔇 소리 끔';$('#snd').setAttribute('aria-pressed',String(sndOn))}
 
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-let me=null,isAdm=false,S=null,log=[],best=0,down=null,q=Promise.resolve();
-function view(id){['login','admin','home','game','result','rank'].forEach(v=>$('#'+v).hidden=v!==id)}
+let me=null,isAdm=false,S=null,log=[],best=0,down=null,q=Promise.resolve(),authed=false,cur='';
+function view(id){['login','admin','home','game','result','rank','dash'].forEach(v=>$('#'+v).hidden=v!==id);document.body.classList.toggle('wide',id==='dash');
+ if(id!==cur){cur=id;alog('PAGE_VIEW',id)}if(id!=='dash')stopDash()}
+/* 접속 기록 (훈련생 번호·이름·시각은 서버가 채워요) */
+function alog(e,page){if(!authed)return Promise.resolve();return sb.from('access_logs').insert({event:e,page:page||null}).then(()=>{},()=>{})}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 
 /* ---------- 로그인 / 부팅 ---------- */
@@ -210,10 +273,11 @@ async function boot(){
  try{
   let {data:{session}}=await sb.auth.getSession();
   if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error}
+  authed=true;alog('PAGE_VIEW','login');
   const r=await sb.rpc('claim_trainee',{p_input:''});
   const {data:a}=await sb.from('admins').select('uid').maybeSingle();
-  isAdm=!!a;$('#adm').hidden=!isAdm;
-  if(r.data&&r.data.rid){me=r.data;enter()}
+  isAdm=!!a;$('#adm').hidden=!isAdm;$('#dsh').hidden=!isAdm;
+  if(r.data&&r.data.rid){me=r.data;await alog('LOGIN','auto');enter()}
  }catch(e){$('#lmsg').textContent='서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.'}
 }
 function enter(){$('#who').textContent=me.name+' 훈련생, 환영해요!';view('home')}
@@ -224,7 +288,7 @@ $('#lbtn').onclick=async()=>{
  const r=await sb.rpc('claim_trainee',{p_input:v});
  if(r.error||!r.data){m.textContent='확인에 실패했어요. 잠시 후 다시 시도해 주세요.';return}
  if(r.data.error){m.textContent=LERR[r.data.error]||'확인에 실패했어요.';return}
- me=r.data;m.textContent='';enter();
+ me=r.data;m.textContent='';await alog('LOGIN','form');enter();
 };
 $('#lid').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lbtn').click()});
 
@@ -340,7 +404,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)leaving()})
 
 /* ---------- 랭킹 ---------- */
 async function showRank(){
- view('rank');const l=$('#rl');l.textContent='불러오는 중…';
+ view('rank');alog('RANK_VIEW');const l=$('#rl');l.textContent='불러오는 중…';
  const r=await sb.from('leaderboard').select('name,best,mine').order('best',{ascending:false}).order('started_at',{ascending:true}).limit(20);
  if(r.error){l.textContent='랭킹을 불러오지 못했어요.';return}
  if(!r.data.length){l.textContent='아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!';return}
@@ -370,7 +434,7 @@ $('#rk1').onclick=showRank;$('#rk2').onclick=showRank;$('#rkBack').onclick=()=>v
 $('#adm').onclick=()=>{$('#amsg').textContent='';$('#xmsg').textContent='';view('admin')};
 $('#out').onclick=async()=>{
  const b=$('#out');b.disabled=true;b.textContent='로그아웃 중…';
- try{await sb.from('members').delete().eq('uid',(await sb.auth.getUser()).data.user.id);await sb.auth.signOut()}catch(e){}
+ try{await alog('LOGOUT');await sb.from('members').delete().eq('uid',(await sb.auth.getUser()).data.user.id);await sb.auth.signOut()}catch(e){}
  location.reload();
 };
 $('#xbtn').onclick=async()=>{
@@ -379,6 +443,77 @@ $('#xbtn').onclick=async()=>{
  if(r.error){m.textContent='초기화에 실패했어요: '+r.error.message;return}
  m.textContent=r.data.length?v+' 번호의 기기 연결 '+r.data.length+'개를 풀었어요.':v+' 번호로 연결된 기기가 없어요.';
 };$('#abk').onclick=()=>view('home');
+/* ---------- 운영진 대시보드 ---------- */
+const KST=t=>t?new Date(t).toLocaleString('sv-SE',{timeZone:'Asia/Seoul'}):'';
+const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
+const pct=(a,b)=>b?(Math.round(a/b*1000)/10)+'%':'-';
+let dT=null,dBusy=false;
+function stopDash(){if(dT){clearInterval(dT);dT=null}}
+function range(){const f=$('#dfrom').value||null,t=$('#dto').value||null;return{f:f,t:t,
+ f0:f?new Date(f+'T00:00:00+09:00').toISOString():null,t1:t?new Date(new Date(t+'T00:00:00+09:00').getTime()+864e5).toISOString():null}}
+function bars(ch,cx,vals,labels,unit){
+ const max=Math.max(1,...vals),top=vals.indexOf(Math.max(...vals));$(ch).textContent='';$(cx).textContent='';
+ vals.forEach((v,i)=>{const b=el('i'),u=el('u'),h=v/max*100;u.style.height=h+'%';b.style.setProperty('--h',h+'%');b.append(u);
+  if(v&&i===top)b.append(el('em',null,String(v)));
+  b.dataset.tip=labels[i]+' · '+v+unit;$(ch).append(b);$(cx).append(el('span',null,labels[i]))});
+}
+document.addEventListener('pointermove',e=>{const t=$('#tip'),b=e.target.closest&&e.target.closest('.ch i');
+ if(!b){t.hidden=true;return}t.textContent=b.dataset.tip;t.hidden=false;t.style.left=Math.min(e.clientX+12,innerWidth-t.offsetWidth-8)+'px';t.style.top=(e.clientY-36)+'px'});
+async function loadDash(){
+ if(dBusy)return;dBusy=true;const R=range();
+ const r=await sb.rpc('admin_dashboard',{p_from:R.f,p_to:R.t});dBusy=false;
+ if(r.error){$('#dmsg').textContent='불러오지 못했어요: '+r.error.message+' (dashboard_patch.sql 을 실행했는지 확인해 주세요)';return}
+ const d=r.data;$('#dmsg').textContent='';
+ $('#dlive').textContent='● 30초마다 자동 갱신 · '+KST(d.now).slice(11,19);
+ const set=(k,v)=>$('#'+k).textContent=v;
+ set('k_on',d.online_now+'명');set('k_play',d.playing_now);set('k_part',d.participants+'명');set('k_roster',d.roster);
+ set('k_start',d.starts+'회');set('k_login',d.logins);set('k_done',d.completed+'판');set('k_rate',pct(d.completed,d.starts));
+ set('k_exit',pct(d.exited,d.starts));set('k_exn',d.exited);set('k_best',d.best);set('k_avg',d.avg_score);set('k_rv',d.rank_views);
+ const H=[...Array(24).keys()].map(h=>h+'시'),multi=!R.f||!R.t||R.f!==R.t;
+ $('#hnote').textContent=multi?'선택한 기간의 같은 시간대를 모두 더한 값이에요 (한국 시간).':'한국 시간 기준이에요.';
+ bars('#hch','#hcx',d.hourly,H,'회');
+ const ht=$('#htb');ht.textContent='';const hr=el('tr');hr.append(el('th',null,'시간대'),el('th',null,'게임 시작'));ht.append(hr);
+ d.hourly.forEach((v,i)=>{if(!v)return;const tr=el('tr');tr.append(el('td',null,H[i]),el('td','n',v+'회'));ht.append(tr)});
+ const SL=STEPS.map((s,i)=>(i+1)+'.'+s.n.slice(0,2));
+ bars('#ech','#ecx',d.exit_steps,SL,'판');bars('#fch','#fcx',d.fail_steps,SL,'회');
+ const rt=$('#rtb');rt.textContent='';const th=el('tr');th.append(el('th',null,'순위'),el('th',null,'이름'),el('th',null,'번호'),el('th','n','최고'),el('th','n','플레이'));rt.append(th);
+ if(!d.top.length){const tr=el('tr'),td=el('td',null,'아직 기록이 없어요');td.colSpan=5;tr.append(td);rt.append(tr)}
+ d.top.forEach((x,i)=>{const tr=el('tr');tr.append(el('td',null,(i+1)+'위'),el('td',null,x.name),el('td',null,x.rid),el('td','n',x.best+'점'),el('td','n',x.plays+'판'));rt.append(tr)});
+}
+function openDash(){view('dash');if(!$('#dfrom').value&&!$('#dto').value){$('#dfrom').value=$('#dto').value=today()}loadDash();stopDash();dT=setInterval(()=>{if(!document.hidden)loadDash()},30000)}
+$('#dsh').onclick=openDash;$('#dbk').onclick=()=>view('home');$('#dref').onclick=loadDash;
+$('#dtoday').onclick=()=>{$('#dfrom').value=$('#dto').value=today();loadDash()};
+$('#dall').onclick=()=>{$('#dfrom').value=$('#dto').value='';loadDash()};
+$('#dfrom').onchange=$('#dto').onchange=loadDash;
+
+/* ---------- CSV 다운로드 ---------- */
+async function fetchAll(mk){const out=[];for(let i=0;;i+=1000){const r=await mk().range(i,i+999);if(r.error)throw r.error;out.push(...r.data);if(r.data.length<1000)return out}}
+function toCSV(cols,rows){const esc=v=>{v=v==null?'':String(v);return/[",\n\r]/.test(v)||/^[=+\-@]/.test(v)?'"'+(/^[=+\-@]/.test(v)?"'":'')+v.replace(/"/g,'""')+'"':v};
+ return '\ufeff'+[cols.map(c=>esc(c[0])).join(',')].concat(rows.map(r=>cols.map(c=>esc(c[1](r))).join(','))).join('\r\n')}
+function save(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+const FAIL={timing:'타이밍',direction:'방향',released:'일찍 뗌'};
+function stOf(s){return s.status==='timeout'?'완료':s.status==='exit'?'이탈':(Date.now()-new Date(s.last_active)>90000?'이탈(연결 끊김)':'진행 중')}
+const CSV={
+ users:{n:'사용자',get:R=>fetchAll(()=>sb.rpc('admin_users',{p_from:R.f,p_to:R.t})),cols:[
+  ['훈련생번호',r=>r.rid],['이름',r=>r.name],['연결된기기수',r=>r.devices],['첫로그인',r=>KST(r.first_login)],['마지막로그인',r=>KST(r.last_login)],
+  ['기간내로그인수',r=>r.logins],['플레이수',r=>r.plays],['완료수',r=>r.completed],['이탈수',r=>r.exited],['최고점수',r=>r.best_score],
+  ['누적완성개수',r=>r.total_count],['누적실패수',r=>r.total_fails],['첫플레이',r=>KST(r.first_play)],['마지막플레이',r=>KST(r.last_play)]]},
+ sessions:{n:'게임세션',get:R=>fetchAll(()=>{let x=sb.from('game_sessions').select('*');if(R.f0)x=x.gte('started_at',R.f0);if(R.t1)x=x.lt('started_at',R.t1);return x.order('started_at')}),cols:[
+  ['세션ID',r=>r.sid],['훈련생번호',r=>r.rid],['이름',r=>r.name],['시작시각',r=>KST(r.started_at)],['마지막활동',r=>KST(r.last_active)],
+  ['플레이초',r=>Math.round((new Date(r.last_active)-new Date(r.started_at))/1000)],['결과',stOf],['원래상태값',r=>r.status],
+  ['완성개수',r=>r.count],['점수',r=>r.score],['실패수',r=>r.fails],['마지막단계',r=>r.step]]},
+ events:{n:'행동로그',get:R=>fetchAll(()=>{let x=sb.from('game_events').select('*');if(R.f0)x=x.gte('created_at',R.f0);if(R.t1)x=x.lt('created_at',R.t1);return x.order('id')}),cols:[
+  ['ID',r=>r.id],['세션ID',r=>r.sid],['훈련생번호',r=>r.rid],['이벤트',r=>r.event],['기록시각',r=>KST(r.created_at)],['게임시작후ms',r=>r.elapsed_ms],
+  ['단계',r=>r.step],['단계이름',r=>r.step?STEPS[r.step-1].n:''],['단계소요ms',r=>r.step_ms],['실패유형',r=>r.fail_type?(FAIL[r.fail_type]||r.fail_type):''],['점수',r=>r.score],['완성개수',r=>r.count]]},
+ access:{n:'접속로그',get:R=>fetchAll(()=>{let x=sb.from('access_logs').select('*');if(R.f0)x=x.gte('created_at',R.f0);if(R.t1)x=x.lt('created_at',R.t1);return x.order('id')}),cols:[
+  ['ID',r=>r.id],['훈련생번호',r=>r.rid],['이름',r=>r.name],['기기계정',r=>r.uid],['이벤트',r=>r.event],['페이지',r=>r.page],['시각',r=>KST(r.created_at)]]}
+};
+document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=async()=>{
+ const k=b.dataset.csv,c=CSV[k],R=range(),m=$('#cmsg');b.disabled=true;m.textContent=c.n+' 데이터를 모으는 중…';
+ try{const rows=await c.get(R);save('박정선_'+c.n+'_'+(R.f||'처음')+'~'+(R.t||'오늘')+'.csv',toCSV(c.cols,rows));m.textContent=c.n+' '+rows.length+'줄을 내려받았어요.'}
+ catch(e){m.textContent='내려받지 못했어요: '+(e.message||e)}
+ b.disabled=false;
+});
 boot();
 </script>
 </body>
