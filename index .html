@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2027 박정선 챌린지</title>
+<style>
+:root{--bg:#fff6f3;--fg:#3b2a2a;--card:#fff;--ac:#e8506e;--mut:#8a7676;--ok:#2e9e5b;--bad:#d33a3a;--bd:#f1d9d3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1517;--fg:#f6e9e6;--card:#2a1e21;--ac:#ff7a93;--mut:#b9a3a0;--ok:#5fd08a;--bad:#ff6b6b;--bd:#4a3438;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+main{max-width:440px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 4px}p{margin:6px 0;color:var(--mut);line-height:1.5}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-top:12px}
+button{font:inherit;font-weight:700;background:var(--ac);color:#fff;border:0;border-radius:12px;padding:14px 20px;width:100%;margin-top:12px;cursor:pointer}
+button.sub{background:transparent;color:var(--ac);border:2px solid var(--ac)}
+button:disabled{opacity:.5}
+input,textarea{font:inherit;width:100%;padding:14px;border:2px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);margin-top:8px}
+textarea{min-height:140px}
+ol{padding-left:20px;margin:8px 0;line-height:1.7;font-size:14px}
+.top{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:100%;background:var(--ac)}
+.dots{display:flex;justify-content:space-between;font-size:20px;margin:8px 0}
+.dots span{opacity:.3;transition:.15s}.dots .on{opacity:1;transform:scale(1.25)}.dots .done{opacity:.7}
+#pad{touch-action:none;user-select:none;-webkit-user-select:none;text-align:center;padding:24px 12px;border:2px dashed var(--bd);border-radius:20px;background:var(--card);min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#pad.ok{border-color:var(--ok)}#pad.bad{border-color:var(--bad);animation:sh .25s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#emo{font-size:88px;line-height:1}#hint{font-weight:700;font-size:17px}#prog{color:var(--mut);font-size:14px;min-height:20px}
+#tm{display:none;position:relative;width:100%;height:28px;background:var(--bd);border-radius:14px}
+#zone{position:absolute;top:0;bottom:0;background:var(--ok);opacity:.55;border-radius:14px}
+#mk{position:absolute;top:-4px;width:8px;height:36px;background:var(--fg);border-radius:4px}
+.stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd);font-size:15px}
+.big{font-size:44px;text-align:center;margin:4px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<section id="login" hidden>
+<h1>🍓 2027 박정선 챌린지</h1>
+<p>훈련생 명단 확인 후 게임에 참여할 수 있어요.</p>
+<div class="card" id="lform"><b>훈련생 번호 또는 이름</b>
+<input id="lid" placeholder="예: 2024001 또는 홍길동" autocomplete="off">
+<button id="lbtn">확인하고 입장</button></div>
+<p id="lmsg" style="text-align:center"></p>
+</section>
+
+<section id="admin" hidden>
+<h1>⚙️ 훈련생 명단 관리</h1>
+<div class="card"><b>명단 등록</b>
+<p>한 줄에 하나씩 <b>번호,이름</b> 형식으로 붙여 넣어요. 같은 번호는 덮어써요.</p>
+<textarea id="rt" placeholder="2024001,홍길동&#10;2024002,김철수"></textarea>
+<button id="rbtn">등록</button><p id="amsg"></p></div>
+<button id="abk" class="sub">돌아가기</button>
+</section>
+
+<section id="home" hidden>
+<h1>🍓 2027 박정선 챌린지</h1>
+<p id="who"></p>
+<div class="card"><b>제작 8단계</b>
+<ol><li>포장 열기 – 3번 탭</li><li>십자 자르기 – 가로, 세로 스와이프</li><li>떡 펴기 – 6번 탭</li><li>딸기 넣기 – 초록 구간에서 탭</li><li>접착 – 꾹 누르기</li><li>랩 감싸기 – 좌우 스와이프 3번</li><li>한지 포장 – 초록 구간에서 탭</li><li>리본 붙이기 – 2번 탭</li></ol>
+<p>60초 안에 최대한 많이! 실패하면 그 단계를 다시 해요. 1개 완성 = 100점</p></div>
+<button id="go">게임 시작</button>
+<button id="rk1" class="sub">🏆 전체 랭킹 보기</button>
+<button id="adm" class="sub" hidden>⚙️ 명단 관리(운영진)</button>
+<p id="bestHome" style="text-align:center"></p>
+</section>
+
+<section id="game" hidden>
+<div class="top"><span id="tl">60.0초</span><span id="sc">🍡 0개 · 0점</span></div>
+<div class="bar"><i id="tb"></i></div>
+<div class="dots" id="dots"></div>
+<div id="pad"><div id="emo"></div><div id="hint"></div>
+<div id="tm"><div id="zone"></div><div id="mk"></div></div><div id="prog"></div></div>
+</section>
+
+<section id="result" hidden>
+<div class="card"><div class="big">🍡</div><h1 style="text-align:center" id="rs"></h1>
+<div class="stat"><span>완성 개수</span><b id="r1"></b></div>
+<div class="stat"><span>점수</span><b id="r2"></b></div>
+<div class="stat"><span>이번 접속 최고 기록</span><b id="r3"></b></div>
+<div class="stat"><span>실패 횟수</span><b id="r4"></b></div>
+<div class="stat"><span>가장 많이 실패한 단계</span><b id="r5"></b></div></div>
+<button id="again">다시 도전</button>
+<button id="rk2" class="sub">🏆 전체 랭킹 보기</button>
+</section>
+
+<section id="rank" hidden>
+<h1>🏆 전체 랭킹</h1>
+<p>최고 점수 순이고, 동점이면 먼저 기록한 훈련생이 위예요.</p>
+<div class="card" id="rl"></div>
+<button id="rkBack">홈으로</button>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ▼▼ Supabase > Project Settings > API 에서 복사해 넣으세요 (anon key는 공개되어도 안전합니다) ▼▼ */
+const SUPABASE_URL='https://rlewrwghpmehwghnaxts.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJsZXdyd2docG1laHdnaG5heHRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MTg0NzIsImV4cCI6MjExMjE5NDQ3Mn0.SEVMOSQLPbQY-6Nqd3MmKcodT_kqD04Q2fYiNz2kWwI';
+/* ▲▲ */
+
+const STEPS=[
+{n:'포장 열기',e:'📦',t:'tap',c:3,h:'3번 탭해서 포장을 열어요'},
+{n:'십자 자르기',e:'🔪',t:'swipe',d:['h','v'],h:'가로 → 세로로 스와이프!'},
+{n:'떡 펴기',e:'🫓',t:'tap',c:6,h:'6번 탭해서 찢어지지 않게 펴요'},
+{n:'딸기 넣기',e:'🍓',t:'time',sp:300,z:[.38,.62],h:'막대가 초록 구간일 때 탭!'},
+{n:'접착',e:'🤏',t:'hold',ms:900,h:'0.9초 동안 꾹 눌러요'},
+{n:'랩 감싸기',e:'🎞️',t:'swipe',d:['h','h','h'],h:'좌우로 3번 스와이프!'},
+{n:'한지 포장',e:'📜',t:'time',sp:230,z:[.42,.58],h:'막대가 초록 구간일 때 탭!'},
+{n:'리본 붙이기',e:'🎀',t:'tap',c:2,h:'2번 탭해서 리본을 붙여요'}];
+const $=s=>document.querySelector(s);
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let me=null,isAdm=false,S=null,log=[],best=0,down=null,q=Promise.resolve();
+function view(id){['login','admin','home','game','result','rank'].forEach(v=>$('#'+v).hidden=v!==id)}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+
+/* ---------- 로그인 / 부팅 ---------- */
+async function boot(){
+ view('login');
+ if(SUPABASE_URL.includes('YOUR-')){$('#lform').hidden=true;$('#lmsg').textContent='index.html 상단의 SUPABASE_URL, SUPABASE_ANON_KEY를 먼저 설정해 주세요.';return}
+ try{
+  let {data:{session}}=await sb.auth.getSession();
+  if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error}
+  const r=await sb.rpc('claim_trainee',{p_input:''});
+  const {data:a}=await sb.from('admins').select('uid').maybeSingle();
+  isAdm=!!a;$('#adm').hidden=!isAdm;
+  if(r.data&&r.data.rid){me=r.data;enter()}
+ }catch(e){$('#lmsg').textContent='서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.'}
+}
+function enter(){$('#who').textContent=me.name+' 훈련생, 환영해요!';view('home')}
+const LERR={not_found:'명단에서 찾을 수 없어요. 번호나 이름을 다시 확인해 주세요.',duplicate_name:'같은 이름이 여러 명이에요. 훈련생 번호로 입력해 주세요.',already_used:'이미 다른 기기·계정에서 사용 중인 훈련생이에요. 운영진에게 문의해 주세요.',not_authenticated:'접속 상태를 확인하지 못했어요. 새로고침해 주세요.'};
+$('#lbtn').onclick=async()=>{
+ const v=$('#lid').value.trim(),m=$('#lmsg');if(!v)return;
+ m.textContent='확인 중…';
+ const r=await sb.rpc('claim_trainee',{p_input:v});
+ if(r.error||!r.data){m.textContent='확인에 실패했어요. 잠시 후 다시 시도해 주세요.';return}
+ if(r.data.error){m.textContent=LERR[r.data.error]||'확인에 실패했어요.';return}
+ me=r.data;m.textContent='';enter();
+};
+$('#lid').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lbtn').click()});
+
+/* ---------- 게임 ---------- */
+function start(){
+ S={t0:performance.now(),start:Date.now(),sid:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10)),sent:0,step:0,prog:0,done:0,fails:0,fs:{},on:true,hold:null,st:performance.now()};
+ log=[];S.log=log;ev('GAME_START',{});flush('playing');
+ S.iv=setInterval(()=>{if(S.on)flush('playing')},10000);
+ view('game');render();requestAnimationFrame(loop);
+}
+function ev(e,d){log.push(Object.assign({e:e,t:Math.round(performance.now()-S.t0)},d))}
+function render(){
+ const st=STEPS[S.step];
+ $('#emo').textContent=st.e;$('#hint').textContent=(S.step+1)+'. '+st.n+' – '+st.h;
+ $('#tm').style.display=st.t==='time'?'block':'none';
+ if(st.t==='time'){$('#zone').style.left=st.z[0]*100+'%';$('#zone').style.width=(st.z[1]-st.z[0])*100+'%'}
+ prog();
+ $('#dots').innerHTML=STEPS.map((x,i)=>'<span class="'+(i<S.step?'done':i===S.step?'on':'')+'">'+x.e+'</span>').join('');
+ $('#sc').textContent='🍡 '+S.done+'개 · '+S.done*100+'점';
+}
+function prog(){const st=STEPS[S.step];$('#prog').textContent=st.t==='tap'?S.prog+' / '+st.c:st.t==='swipe'?S.prog+' / '+st.d.length:''}
+function pos(){return(Math.sin(performance.now()/STEPS[S.step].sp)+1)/2}
+function loop(){
+ if(!S||!S.on)return;
+ const left=Math.max(0,60-(performance.now()-S.t0)/1000);
+ $('#tl').textContent=left.toFixed(1)+'초';$('#tb').style.width=(left/60*100)+'%';
+ if(STEPS[S.step].t==='time')$('#mk').style.left='calc('+pos()*100+'% - 4px)';
+ if(left<=0){end();return}
+ requestAnimationFrame(loop);
+}
+function flash(c){const p=$('#pad');p.className=c;setTimeout(()=>p.className='',260)}
+function ok(){
+ ev('STEP_SUCCESS',{step:S.step+1,ms:Math.round(performance.now()-S.st)});
+ S.st=performance.now();S.prog=0;S.step++;flash('ok');
+ if(S.step>=STEPS.length){S.done++;S.step=0;ev('ITEM_COMPLETE',{count:S.done})}
+ render();
+}
+function fail(type){ev('STEP_FAIL',{step:S.step+1,type:type});S.fails++;S.fs[S.step+1]=(S.fs[S.step+1]||0)+1;S.prog=0;flash('bad');prog()}
+const pad=$('#pad');
+pad.addEventListener('pointerdown',e=>{
+ if(!S||!S.on)return;e.preventDefault();down={x:e.clientX,y:e.clientY};
+ const st=STEPS[S.step];
+ if(st.t==='tap'){S.prog++;S.prog>=st.c?ok():prog()}
+ else if(st.t==='time'){const p=pos();(p>=st.z[0]&&p<=st.z[1])?ok():fail('timing')}
+ else if(st.t==='hold'){$('#prog').textContent='꾹…';S.hold=setTimeout(()=>{S.hold=null;ok()},st.ms)}
+});
+function up(e){
+ if(!S||!S.on||!down)return;const st=STEPS[S.step];
+ if(st.t==='hold'&&S.hold){clearTimeout(S.hold);S.hold=null;fail('released')}
+ else if(st.t==='swipe'){
+  const dx=e.clientX-down.x,dy=e.clientY-down.y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))>=40){
+   const d=Math.abs(dx)>Math.abs(dy)?'h':'v';
+   if(d===st.d[S.prog]){S.prog++;S.prog>=st.d.length?ok():prog()}else fail('direction');
+  }
+ }
+ down=null;
+}
+pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
+function end(){
+ S.on=false;if(S.hold)clearTimeout(S.hold);clearInterval(S.iv);
+ const score=S.done*100;ev('GAME_TIMEOUT',{score:score,count:S.done});flush('timeout');
+ if(score>best)best=score;
+ let w='-',m=0;for(const k in S.fs)if(S.fs[k]>m){m=S.fs[k];w=k+'단계 '+STEPS[k-1].n+' ('+m+'회)'}
+ $('#rs').textContent=S.done>0?'시간 종료!':'아쉬워요, 다시 도전!';
+ $('#r1').textContent=S.done+'개';$('#r2').textContent=score+'점';$('#r3').textContent=best+'점';
+ $('#r4').textContent=S.fails+'회';$('#r5').textContent=w;
+ $('#bestHome').textContent=best?'이번 접속 최고 기록: '+best+'점':'';
+ view('result');
+}
+
+/* ---------- 서버 저장 (세션과 이벤트를 분리해서 기록) ---------- */
+function flush(status){
+ if(!S||!me)return q;
+ // 호출 시점의 값을 고정해 둡니다. (저장이 늦어지는 동안 '다시 도전'으로 S가 바뀌어도 이전 판 기록이 섞이지 않게)
+ const G=S,row={sid:G.sid,rid:me.rid,name:me.name,started_at:new Date(G.start).toISOString(),last_active:new Date().toISOString(),status:status,count:G.done,score:G.done*100,fails:G.fails,step:G.step+1};
+ q=q.then(()=>doFlush(G,row)).catch(()=>{});return q;
+}
+async function doFlush(G,row){
+ const sid=row.sid,upto=G.log.length,evs=G.log.slice(G.sent,upto);
+ const r=await sb.from('game_sessions').upsert(row);
+ if(r.error)return;
+ if(evs.length){
+  const r2=await sb.from('game_events').insert(evs.map(e=>({sid:sid,rid:me.rid,event:e.e,elapsed_ms:e.t,step:e.step==null?null:e.step,step_ms:e.ms==null?null:e.ms,fail_type:e.type==null?null:e.type,score:e.score==null?null:e.score,count:e.count==null?null:e.count})));
+  if(!r2.error)G.sent=upto;
+ }
+}
+function leaving(){
+ // 게임 중 화면을 벗어나면 그 판을 '이탈'로 끝냅니다. (GAME_EXIT 가 한 번만 기록되고, 돌아와도 같은 판이 이어지지 않음)
+ if(!S||!S.on)return;
+ S.on=false;if(S.hold)clearTimeout(S.hold);clearInterval(S.iv);
+ ev('GAME_EXIT',{step:S.step+1});flush('exit');view('home');
+}
+addEventListener('pagehide',leaving);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leaving()});
+
+/* ---------- 랭킹 ---------- */
+async function showRank(){
+ view('rank');const l=$('#rl');l.textContent='불러오는 중…';
+ const r=await sb.from('leaderboard').select('name,best,mine').order('best',{ascending:false}).order('started_at',{ascending:true}).limit(20);
+ if(r.error){l.textContent='랭킹을 불러오지 못했어요.';return}
+ if(!r.data.length){l.textContent='아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!';return}
+ l.textContent='';
+ r.data.forEach((x,i)=>{
+  const d=el('div','stat'),a=el('span',null,(i<3?['🥇','🥈','🥉'][i]:(i+1)+'위')+' '+x.name+(x.mine?' (나)':''));
+  d.append(a,el('b',null,x.best+'점'));l.append(d);
+ });
+}
+
+/* ---------- 명단 관리 (운영진) ---------- */
+$('#rbtn').onclick=async()=>{
+ const rows=[],bad=[];
+ $('#rt').value.split('\n').map(s=>s.trim()).filter(Boolean).forEach(ln=>{
+  const p=ln.split(/[,\t]/),rid=(p.shift()||'').trim(),name=p.join(' ').trim();
+  rid&&name?rows.push({rid:rid,name:name}):bad.push(ln);
+ });
+ const uniq=new Map();rows.forEach(r=>uniq.set(r.rid,r));const dup=rows.length-uniq.size;rows.length=0;rows.push(...uniq.values()); // 같은 번호가 여러 줄이면 마지막 줄 사용
+ const m=$('#amsg');
+ if(rows.length){const r=await sb.from('roster').upsert(rows);if(r.error){m.textContent='등록에 실패했어요: '+r.error.message;return}}
+ m.textContent=rows.length+'명 등록'+(dup?' · 중복 번호 '+dup+'줄 합침':'')+(bad.length?' · 형식 오류 '+bad.length+'줄':'');
+};
+
+$('#go').onclick=start;$('#again').onclick=start;
+$('#rk1').onclick=showRank;$('#rk2').onclick=showRank;$('#rkBack').onclick=()=>view('home');
+$('#adm').onclick=()=>{$('#amsg').textContent='';view('admin')};$('#abk').onclick=()=>view('home');
+boot();
+</script>
+</body>
+</html>
